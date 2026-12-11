@@ -143,3 +143,19 @@ def test_alert_dedup_and_daily_cap(tmp_path, capsys):
     assert alerter.send("k3", "hey") is False  # 超过每日上限
     assert "仅供参考" in capsys.readouterr().out
     db.close()
+
+
+def test_pause_file_stops_telegram(tmp_path, monkeypatch):
+    settings = _settings(tmp_path)
+    db = Database(settings.db_path)
+    alerter = Alerter(settings, db)
+    delivered = []
+    monkeypatch.setattr(alerter, "_deliver", lambda msg: delivered.append(msg) or True)
+    alerter.pause_file.touch()
+    assert alerter.send("k1", "hello") is False
+    assert alerter.send("report:1", "hourly", scheduled=True) is False
+    assert delivered == []
+    alerter.pause_file.unlink()  # 删掉文件立刻恢复
+    assert alerter.send("k1", "hello") is True
+    assert len(delivered) == 1
+    db.close()

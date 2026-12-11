@@ -103,6 +103,8 @@ Python · MetaTrader5 · pandas · SQLite · Ollama（Qwen 2.5）· Streamlit ·
 15 分钟没有心跳（`data/heartbeat.txt`）就当卡住、强制重启；仪表板和 MT5 没开也会打开。
 动作记在 `data/watchdog.log`，分析程序日志在 `data/runner.log`。想暂时关掉看门狗，在 `data/` 里建一个空文件 `pause_watchdog`。
 
+暂停 Telegram 推送：在 `data/` 里建一个空文件 `pause_telegram`，分析和仪表板照常运行，只是不发消息；删掉它就恢复，不用重启。
+
 ```
 schtasks /Create /TN "Gold Analyzer Watchdog" /SC MINUTE /MO 5 /TR "wscript.exe \"<项目路径>\watchdog.vbs\"" /F
 ```

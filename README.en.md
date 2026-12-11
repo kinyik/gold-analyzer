@@ -120,6 +120,9 @@ restarts it; if there has been no heartbeat (`data/heartbeat.txt`) for 15 minute
 and restarts it; it also starts the dashboard and MT5 if they are not running. Actions go to `data/watchdog.log`;
 the analyzer logs to `data/runner.log`. To pause the watchdog, create an empty file `data/pause_watchdog`.
 
+To pause Telegram messages, create an empty file `data/pause_telegram`. Analysis and the dashboard keep running;
+delete the file to resume (no restart needed).
+
 ```
 schtasks /Create /TN "Gold Analyzer Watchdog" /SC MINUTE /MO 5 /TR "wscript.exe \"<project path>\watchdog.vbs\"" /F
 ```
