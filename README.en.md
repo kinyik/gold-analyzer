@@ -123,6 +123,10 @@ the analyzer logs to `data/runner.log`. To pause the watchdog, create an empty f
 To pause Telegram messages, create an empty file `data/pause_telegram`. Analysis and the dashboard keep running;
 delete the file to resume (no restart needed).
 
+To switch the whole tool off, create an empty file `data/pause_all`. The watchdog stops the analyzer and dashboard,
+nothing starts at logon, and no market data is read. Delete the file and the watchdog starts everything again within
+5 minutes.
+
 ```
 schtasks /Create /TN "Gold Analyzer Watchdog" /SC MINUTE /MO 5 /TR "wscript.exe \"<project path>\watchdog.vbs\"" /F
 ```

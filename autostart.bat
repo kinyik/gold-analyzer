@@ -10,6 +10,9 @@ if not exist .venv\Scripts\python.exe (
     exit /b 1
 )
 
+rem data\pause_all = the whole tool is switched off; start nothing
+if exist data\pause_all exit /b 0
+
 rem Start MT5 if it is not running yet
 "%SystemRoot%\System32\tasklist.exe" /FI "IMAGENAME eq terminal64.exe" 2>nul | "%SystemRoot%\System32\find.exe" /I "terminal64.exe" >nul
 if errorlevel 1 (

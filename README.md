@@ -105,6 +105,9 @@ Python · MetaTrader5 · pandas · SQLite · Ollama（Qwen 2.5）· Streamlit ·
 
 暂停 Telegram 推送：在 `data/` 里建一个空文件 `pause_telegram`，分析和仪表板照常运行，只是不发消息；删掉它就恢复，不用重启。
 
+整个工具先停用：在 `data/` 里建一个空文件 `pause_all`。看门狗会关掉分析程序和仪表板，开机也不会启动，不读行情、不分析、不推送。
+删掉它后，看门狗 5 分钟内会把一切重新启动。
+
 ```
 schtasks /Create /TN "Gold Analyzer Watchdog" /SC MINUTE /MO 5 /TR "wscript.exe \"<项目路径>\watchdog.vbs\"" /F
 ```

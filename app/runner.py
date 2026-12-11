@@ -48,6 +48,11 @@ def write_heartbeat(settings: Settings) -> None:
         log.warning("写心跳文件失败：%s", exc)
 
 
+def paused_all(settings: Settings) -> bool:
+    """data/pause_all 存在 = 整个工具先停用（不读行情、不分析、不推送）。"""
+    return (settings.db_path.parent / "pause_all").exists()
+
+
 def _setup_logging(settings: Settings) -> None:
     fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
     root = logging.getLogger()
@@ -119,6 +124,7 @@ class Runner:
         self.market_open: bool | None = None
         self.last_facts: dict | None = None
         self._reported_bad: set = set()
+        self.scheduler = None
 
     def _check_market(self, tick_time: datetime) -> bool:
         """报价太久没更新 = 休市。状态改变时记一笔日志。"""
@@ -134,6 +140,10 @@ class Runner:
 
     # ---------- 每几秒：报价 + 计划区提醒 ----------
     def tick_job(self) -> None:
+        if paused_all(self.settings) and self.scheduler is not None:
+            log.info("发现 data/pause_all：停止读行情和分析，程序退出")
+            self.scheduler.shutdown(wait=False)
+            return
         write_heartbeat(self.settings)
         try:
             tick = self.source.get_tick()
@@ -295,6 +305,10 @@ def main() -> None:
     _setup_logging(settings)
     logging.getLogger("apscheduler").setLevel(logging.WARNING)
     log.info("分析程序启动（PID %d）", os.getpid())
+    if paused_all(settings):
+        log.info("data/pause_all 存在：工具已停用，不启动。删掉这个文件再启动")
+        print("工具已停用（data/pause_all）。删掉这个文件再启动。")
+        return
     source = build_source(settings)
     # 开机时 MT5 可能还没启动好：连不上就每 30 秒重试，直到连上（--once 只试一轮）
     while True:
@@ -323,6 +337,7 @@ def main() -> None:
         return
 
     scheduler = BlockingScheduler(timezone="UTC")
+    runner.scheduler = scheduler
     scheduler.add_job(runner.tick_job, "interval", seconds=settings.tick_interval_sec,
                       max_instances=1, coalesce=True)
     scheduler.add_job(runner.analysis_job, "cron", minute=f"*/{settings.analysis_interval_min}",

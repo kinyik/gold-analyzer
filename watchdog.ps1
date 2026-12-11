@@ -3,6 +3,7 @@
 # - Analyzer running but no heartbeat (data\heartbeat.txt) for 15 min -> it is stuck: kill and restart
 # - Dashboard or MT5 not running    -> start it
 # To pause it (e.g. you closed the analyzer on purpose), create an empty file data\pause_watchdog.
+# data\pause_all switches the whole tool off: the watchdog stops the analyzer and dashboard and starts nothing.
 # Actions are logged to data\watchdog.log.
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -18,6 +19,18 @@ function Write-WatchLog([string]$msg) {
 }
 
 if (Test-Path (Join-Path $data 'pause_watchdog')) { exit 0 }
+
+if (Test-Path (Join-Path $data 'pause_all')) {
+    $ours = Get-CimInstance Win32_Process | Where-Object {
+        $_.Name -in @('python.exe', 'cmd.exe') -and
+        ($_.CommandLine -like '*-m app.runner*' -or $_.CommandLine -like '*streamlit run dashboard.py*')
+    }
+    if ($ours) {
+        foreach ($p in $ours) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+        Add-Content -Path (Join-Path $data 'watchdog.log') -Encoding UTF8 -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' pause_all: stopped analyzer and dashboard')
+    }
+    exit 0
+}
 if (-not (Test-Path (Join-Path $root '.venv\Scripts\python.exe'))) { exit 0 }
 
 # Right after logon autostart.bat is still starting things; leave it alone.
