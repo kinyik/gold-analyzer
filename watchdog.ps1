@@ -50,7 +50,7 @@ function Start-AppWindow([string]$title, [string]$command) {
 
 # MT5
 if (-not (Get-Process -Name 'terminal64' -ErrorAction SilentlyContinue) -and (Test-Path $mt5Exe)) {
-    Start-Process -FilePath $mt5Exe
+    Start-Process -FilePath $mt5Exe -WindowStyle Minimized
     Write-WatchLog 'MT5 was not running: started it'
 }
 

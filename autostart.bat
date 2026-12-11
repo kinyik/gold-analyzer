@@ -16,7 +16,7 @@ if exist data\pause_all exit /b 0
 rem Start MT5 if it is not running yet
 "%SystemRoot%\System32\tasklist.exe" /FI "IMAGENAME eq terminal64.exe" 2>nul | "%SystemRoot%\System32\find.exe" /I "terminal64.exe" >nul
 if errorlevel 1 (
-    if exist "%MT5_EXE%" start "" "%MT5_EXE%"
+    if exist "%MT5_EXE%" start "" /min "%MT5_EXE%"
 )
 
 rem Give MT5 time to log in (the analyzer also keeps retrying until MT5 is ready)
